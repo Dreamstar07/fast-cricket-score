@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Cricket Scores 2</title>
+<style>
+  body { font-family: Arial; background:#e8f0fe; text-align:center; padding:20px; }
+  .match-card { background:#fff; border-radius:10px; padding:20px; margin:15px auto; width:90%; max-width:450px; box-shadow:0 5px 7px rgba(0,0,0,0.1);}
+  h2 { color:#28a745; margin-bottom:10px; }
+  .live { color:red; font-weight:bold; animation:blink 1s infinite; }
+  @keyframes blink {50% { opacity:0; }}
+</style>
+</head>
+<body>
+<h1>🏏 Live Cricket Scores 2</h1>
+<div id="matches"></div>
+<script>
+const apiKey = 'd8f03e10-f76b-4327-9452-4158d17bdc43';
+const apiUrl = https://cricketdata.org/api/matches/live?apikey=${apiKey};
+const matchesDiv = document.getElementById('matches');
+function fetchScores() {
+  fetch(apiUrl)
+    .then(res=>res.json())
+    .then(data=>{
+      matchesDiv.innerHTML='';
+      if(data.matches && data.matches.length>0){
+        data.matches.forEach(match=>{
+          const card=document.createElement('div');
+          card.className='match-card';
+          card.innerHTML=`
+            <h2>${match.team1.name} vs ${match.team2.name}</h2>
+            <p>${match.team1.name}: ${match.team1.score || 'N/A'}</p>
+            <p>${match.team2.name}: ${match.team2.score || 'N/A'}</p>
+            <p class="live">${match.status || 'LIVE'}</p>
+          `;
+          matchesDiv.appendChild(card);
+        });
+      } else {
+        matchesDiv.innerHTML='<p>No live matches currently.</p>';
+      }
+    })
+    .catch(err=>{
+      matchesDiv.innerHTML='<p>Error fetching live scores.</p>';
+      console.error(err);
+    });
+}
+fetchScores();
+setInterval(fetchScores,30000);
+</script>
+</body>
+</html>
